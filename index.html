@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量子计算 · 跳出框架的全面深度分析</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--card:#12121a;--border:#1e1e2e;--text:#e0e0e0;--dim:#888;--accent:#6366f1;--accent2:#a78bfa;--green:#10b981;--red:#ef4444;--yellow:#f59e0b;--orange:#f97316;--cyan:#06b6d4}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;padding:0}
+.hero{background:linear-gradient(135deg,#0f0f23 0%,#1a1a3e 50%,#0f0f23 100%);padding:80px 20px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 30% 50%,rgba(99,102,241,.15),transparent 50%),radial-gradient(circle at 70% 50%,rgba(167,139,250,.1),transparent 50%)}
+.hero h1{font-size:clamp(2rem,5vw,3.5rem);background:linear-gradient(135deg,#6366f1,#a78bfa,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;z-index:1;margin-bottom:16px}
+.hero p{color:var(--dim);font-size:1.1rem;position:relative;z-index:1}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.nav{position:sticky;top:0;background:rgba(10,10,15,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:100;padding:12px 20px}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav a{color:var(--dim);text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:20px;white-space:nowrap;border:1px solid transparent;transition:.2s}
+.nav a:hover,.nav a.active{color:var(--accent2);border-color:var(--accent);background:rgba(99,102,241,.1)}
+section{margin:40px 0}
+h2{font-size:1.6rem;color:var(--accent2);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:10px}
+h2 .icon{font-size:1.4rem}
+h3{font-size:1.2rem;color:var(--cyan);margin:24px 0 12px}
+h4{font-size:1rem;color:var(--green);margin:16px 0 8px}
+p{margin:8px 0;color:var(--text)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;transition:.3s}
+.card:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(99,102,241,.1)}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.code-block{background:#0d0d15;border:1px solid var(--border);border-radius:8px;padding:16px;margin:12px 0;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.85rem;overflow-x:auto;color:#a0a0c0;line-height:1.6}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:600;margin:2px}
+.tag-purple{background:rgba(167,139,250,.15);color:var(--accent2);border:1px solid rgba(167,139,250,.3)}
+.tag-cyan{background:rgba(6,182,212,.15);color:var(--cyan);border:1px solid rgba(6,182,212,.3)}
+.tag-green{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.tag-red{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.tag-yellow{background:rgba(245,158,11,.15);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
+.tag-orange{background:rgba(249,115,22,.15);color:var(--orange);border:1px solid rgba(249,115,22,.3)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+th{background:rgba(99,102,241,.1);color:var(--accent2);text-align:left;padding:10px 12px;border:1px solid var(--border)}
+td{padding:10px 12px;border:1px solid var(--border);color:var(--text)}
+tr:hover td{background:rgba(99,102,241,.03)}
+.formula{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(6,182,212,.08));border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:16px;margin:12px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--accent2)}
+.highlight{background:linear-gradient(90deg,rgba(99,102,241,.1),transparent);border-left:3px solid var(--accent);padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.tree{font-family:'JetBrains Mono',monospace;font-size:.85rem;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;line-height:1.8}
+.tree .branch{color:var(--accent2)}
+.tree .leaf{color:var(--text)}
+.tree .note{color:var(--dim);font-style:italic}
+.security-card{border-left:4px solid;padding:16px;margin:12px 0;border-radius:0 8px 8px 0}
+.security-critical{border-color:var(--red);background:rgba(239,68,68,.05)}
+.security-high{border-color:var(--orange);background:rgba(249,115,22,.05)}
+.security-medium{border-color:var(--yellow);background:rgba(245,158,11,.05)}
+.security-low{border-color:var(--cyan);background:rgba(6,182,212,.05)}
+.footer{text-align:center;padding:40px 20px;color:var(--dim);font-size:.85rem;border-top:1px solid var(--border);margin-top:60px}
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin:16px 0}
+.timeline-item::before{content:'';position:absolute;left:-26px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:.8rem;font-weight:600}
+.badge-success{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-warning{background:rgba(245,158,11,.15);color:var(--yellow)}
+.badge-danger{background:rgba(239,68,68,.15);color:var(--red)}
+.scroll-top{position:fixed;bottom:30px;right:30px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:white;border:none;cursor:pointer;font-size:1.2rem;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(99,102,241,.4);transition:.3s;z-index:99}
+.scroll-top.show{display:flex}
+@media(max-width:640px){.container{padding:12px}.card{padding:14px}h2{font-size:1.3rem}table{font-size:.8rem}td,th{padding:6px 8px}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>⚛️ 量子计算</h1>
+  <p>跳出框架的全面深度分析 · 发散性思维 · 多维度推理</p>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#basics">基础原理</a>
+    <a href="#models">计算模型</a>
+    <a href="#algorithms">核心算法</a>
+    <a href="#hardware">硬件实现</a>
+    <a href="#applications">应用版图</a>
+    <a href="#thinking">深度思考</a>
+    <a href="#china">中国发展</a>
+    <a href="#future">未来展望</a>
+    <a href="#security">安全审查</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- Section 1: 基础原理 -->
+<section id="basics">
+<h2><span class="icon">🔬</span> 量子力学基础</h2>
+
+<div class="highlight">
+  <strong>核心认知</strong>：计算的本质是物理过程。量子计算不是更快的经典计算，而是完全不同的计算范式。
+</div>
+
+<h3>叠加态（Superposition）</h3>
+<div class="formula">
+  |ψ⟩ = α|0⟩ + β|1⟩ ，其中 |α|² + |β|² = 1
+</div>
+<p>量子比特处于 |0⟩ 和 |1⟩ 的线性叠加态。α, β 是复数（概率振幅），不是简单的概率。</p>
+
+<div class="card">
+  <h4>💡 跳出框架</h4>
+  <p>叠加态不是「不确定」，而是「确定的叠加」。测量前，系统确实处于某种确定的量子态，只是这种态不是经典逻辑能描述的。</p>
+  <p><strong>类比</strong>：旋转的硬币——它不是正面也不是反面，而是处于「旋转态」。落地（测量）时才坍缩为确定结果。</p>
+</div>
+
+<h3>纠缠（Entanglement）</h3>
+<div class="formula">
+  |Φ⁺⟩ = (1/√2)(|00⟩ + |11⟩)
+</div>
+<p>两个量子比特之间建立非局域关联。测量一个粒子会瞬间确定另一个粒子的状态，但不能用于传递信息。</p>
+
+<div class="card">
+  <h4>💡 关键洞察</h4>
+  <p>纠缠是自然界最强大的「并行机制」。n 个纠缠量子比特可以同时表示 2ⁿ 个状态的叠加——这是经典计算机永远无法做到的。</p>
+</div>
+
+<h3>量子干涉（Interference）</h3>
+<div class="highlight">
+  <strong>这是量子计算的核心机制</strong>：设计干涉图案，让正确答案的概率振幅增大，错误答案的概率振幅相消。
+</div>
+
+<div class="card">
+  <h4>🎯 真正的魔力</h4>
+  <p>量子计算不是「同时尝试所有答案」，而是「精心设计干涉让正确答案浮现」。这才是本质区别。</p>
+</div>
+</section>
+
+<!-- Section 2: 计算模型 -->
+<section id="models">
+<h2><span class="icon">⚙️</span> 计算模型</h2>
+
+<h3>量子门</h3>
+<table>
+  <tr><th>量子门</th><th>功能</th><th>矩阵</th></tr>
+  <tr><td><span class="tag tag-purple">Hadamard (H)</span></td><td>创建叠加态</td><td>(1/√2)[[1,1],[1,-1]]</td></tr>
+  <tr><td><span class="tag tag-cyan">CNOT</span></td><td>两比特纠缠门</td><td>4×4 矩阵</td></tr>
+  <tr><td><span class="tag tag-green">Pauli-X</span></td><td>量子 NOT 门</td><td>[[0,1],[1,0]]</td></tr>
+  <tr><td><span class="tag tag-yellow">Toffoli</span></td><td>通用经典门</td><td>8×8 矩阵</td></tr>
+  <tr><td><span class="tag tag-orange">Phase (S,T)</span></td><td>相位旋转</td><td>对角矩阵</td></tr>
+</table>
+
+<h3>测量与坍缩</h3>
+<div class="formula">
+  |ψ⟩ = α|0⟩ + β|1⟩ → 测量 → |0⟩ 概率 |α|² / |1⟩ 概率 |β|²
+</div>
+<p>测量会破坏叠加态。量子算法必须在测量前完成所有计算。</p>
+</section>
+
+<!-- Section 3: 核心算法 -->
+<section id="algorithms">
+<h2><span class="icon">🧮</span> 核心算法</h2>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h4>🔐 Shor 算法</h4>
+    <p><strong>用途</strong>：质因数分解</p>
+    <p><strong>经典</strong>：O(exp(n^(1/3)))</p>
+    <p><strong>量子</strong>：O(n³) — 多项式级！</p>
+    <p><span class="tag tag-red">威胁 RSA-2048</span></p>
+    <p style="margin-top:8px;color:var(--dim);font-size:.85rem">将因数分解转化为「求周期」问题，用量子傅里叶变换高效求解。</p>
+  </div>
+
+  <div class="card">
+    <h4>🔍 Grover 搜索</h4>
+    <p><strong>用途</strong>：无结构搜索</p>
+    <p><strong>经典</strong>：O(N)</p>
+    <p><strong>量子</strong>：O(√N) — 平方根加速</p>
+    <p><span class="tag tag-green">理论最优</span></p>
+    <p style="margin-top:8px;color:var(--dim);font-size:.85rem">用 Grover 迭代放大目标态的概率振幅。</p>
+  </div>
+
+  <div class="card">
+    <h4>🧪 量子模拟</h4>
+    <p><strong>用途</strong>：模拟量子系统</p>
+    <p><strong>经典</strong>：2⁵⁰ 比特（不可能）</p>
+    <p><strong>量子</strong>：50 量子比特</p>
+    <p><span class="tag tag-cyan">费曼原始动机</span></p>
+    <p style="margin-top:8px;color:var(--dim);font-size:.85rem">药物分子设计、新材料发现、高温超导研究。</p>
+  </div>
+
+  <div class="card">
+    <h4>📊 VQE</h4>
+    <p><strong>用途</strong>：变分量子本征求解</p>
+    <p><strong>优势</strong>：NISQ 时代可用</p>
+    <p><strong>原理</strong>：经典优化 + 量子测量</p>
+    <p><span class="tag tag-yellow">当前主力</span></p>
+    <p style="margin-top:8px;color:var(--dim);font-size:.85rem">不需要容错量子计算机，是量子计算走向实用的桥梁。</p>
+  </div>
+</div>
+
+<h3>量子机器学习</h3>
+<table>
+  <tr><th>方向</th><th>原理</th><th>优势</th></tr>
+  <tr><td>量子核方法</td><td>高维希尔伯特空间内核</td><td>指数级特征空间</td></tr>
+  <tr><td>量子神经网络</td><td>参数化量子电路</td><td>表达能力优势</td></tr>
+  <tr><td>量子采样</td><td>量子分布采样</td><td>指数加速</td></tr>
+  <tr><td>量子强化学习</td><td>量子态环境模型</td><td>探索优势</td></tr>
+</table>
+</section>
+
+<!-- Section 4: 硬件 -->
+<section id="hardware">
+<h2><span class="icon">🔧</span> 硬件实现</h2>
+
+<table>
+  <tr><th>技术</th><th>代表</th><th>量子比特</th><th>优势</th><th>挑战</th></tr>
+  <tr><td><span class="tag tag-purple">超导</span></td><td>Google, IBM</td><td>1000+</td><td>速度快</td><td>极低温 15mK</td></tr>
+  <tr><td><span class="tag tag-cyan">离子阱</span></td><td>IonQ</td><td>50+</td><td>高保真</td><td>速度慢</td></tr>
+  <tr><td><span class="tag tag-green">光量子</span></td><td>Xanadu</td><td>100+</td><td>室温</td><td>纠缠难</td></tr>
+  <tr><td><span class="tag tag-yellow">拓扑</span></td><td>Microsoft</td><td>研究中</td><td>天然容错</td><td>未实现</td></tr>
+  <tr><td><span class="tag tag-orange">中性原子</span></td><td>QuEra</td><td>200+</td><td>可扩展</td><td>技术新</td></tr>
+</table>
+
+<h3>量子纠错里程碑</h3>
+<div class="timeline">
+  <div class="timeline-item"><strong>2019</strong> Google Sycamore — 量子霸权（200 秒 vs 万年）</div>
+  <div class="timeline-item"><strong>2020</strong> 九章 — 光量子计算优越性</div>
+  <div class="timeline-item"><strong>2023</strong> IBM Condor — 1121 量子比特</div>
+  <div class="timeline-item"><strong>2024</strong> Google Willow — 低于阈值的量子纠错</div>
+  <div class="timeline-item"><strong>2025</strong> 多家公司 1000+ 量子比特处理器</div>
+  <div class="timeline-item"><strong>2026</strong> 量子计算进入早期实用阶段</div>
+</div>
+</section>
+
+<!-- Section 5: 应用 -->
+<section id="applications">
+<h2><span class="icon">🌍</span> 应用版图</h2>
+
+<div class="grid grid-3">
+  <div class="card">
+    <h4>🔐 密码学</h4>
+    <p>Shor 算法威胁 RSA/ECC</p>
+    <p><span class="tag tag-red">高危</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">后量子密码已标准化：CRYSTALS-Kyber, Dilithium</p>
+  </div>
+  <div class="card">
+    <h4>💊 药物发现</h4>
+    <p>精确模拟分子相互作用</p>
+    <p><span class="tag tag-green">高价值</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">咖啡因需 ~10⁴ 量子比特，差距正在缩小</p>
+  </div>
+  <div class="card">
+    <h4>💰 金融</h4>
+    <p>投资组合优化、风险分析</p>
+    <p><span class="tag tag-yellow">实用中</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">量子蒙特卡洛、期权定价、欺诈检测</p>
+  </div>
+  <div class="card">
+    <h4>🤖 人工智能</h4>
+    <p>量子加速训练、特征空间</p>
+    <p><span class="tag tag-purple">前沿</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">量子核方法、量子神经网络、量子采样</p>
+  </div>
+  <div class="card">
+    <h4>🧪 材料科学</h4>
+    <p>超导体、电池材料</p>
+    <p><span class="tag tag-cyan">突破性</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">催化剂优化、拓扑材料发现</p>
+  </div>
+  <div class="card">
+    <h4>📦 优化</h4>
+    <p>物流、调度、供应链</p>
+    <p><span class="tag tag-orange">广泛</span></p>
+    <p style="font-size:.85rem;color:var(--dim)">蛋白质折叠、航班调度、路径优化</p>
+  </div>
+</div>
+</section>
+
+<!-- Section 6: 深度思考 -->
+<section id="thinking">
+<h2><span class="icon">🧠</span> 跳出框架的深度思考</h2>
+
+<div class="card">
+  <h4>❌ 量子计算 ≠ 更快的计算机</h4>
+  <p>经典计算是确定性、串行、布尔逻辑。量子计算是概率性、并行、复数线性代数。</p>
+  <p><strong>类比</strong>：飞机不是更快的汽车，它是飞行。量子计算不是更快的经典计算，它是量子计算。</p>
+</div>
+
+<div class="card">
+  <h4>🚫 不可能定理 = 力量来源</h4>
+  <table>
+    <tr><th>定理</th><th>含义</th><th>反面价值</th></tr>
+    <tr><td>不可克隆</td><td>量子态不能完美复制</td><td>→ 量子密码安全</td></tr>
+    <tr><td>测量坍缩</td><td>测量破坏叠加态</td><td>→ 计算输出机制</td></tr>
+    <tr><td>无信号</td><td>纠缠不超光速通信</td><td>→ 不违反相对论</td></tr>
+    <tr><td>Holevo 界</td><td>n 量子比特 ≤ n 经典比特</td><td>→ 信息论基础</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h4>🌌 宇宙 = 量子计算机？</h4>
+  <p>黑洞信息悖论 → 量子信息论 · 全息原理 → 量子纠错码 · ER = EPR（纠缠 = 虫洞）</p>
+  <p>Wheeler 的 "It from Bit"：物理实在源于信息。量子计算可能揭示宇宙的最深层结构。</p>
+</div>
+
+<div class="card">
+  <h4>🧬 意识与量子</h4>
+  <p>Penrose-Hameroff 的 Orch-OR 理论：意识可能涉及量子计算。微管中的量子叠加可能是意识的物理基础。</p>
+  <p style="color:var(--dim);font-size:.85rem">主流观点：大脑温度太高，无法维持量子相干。但问题远未定论。</p>
+</div>
+</section>
+
+<!-- Section 7: 中国 -->
+<section id="china">
+<h2><span class="icon">🇨🇳</span> 中国量子计算</h2>
+
+<div class="timeline">
+  <div class="timeline-item"><strong>2020</strong> 九章光量子计算机 <span class="badge badge-success">中科大</span></div>
+  <div class="timeline-item"><strong>2021</strong> 祖冲之二号超导量子计算机 <span class="badge badge-success">中科大</span></div>
+  <div class="timeline-item"><strong>2023</strong> 九章三号 <span class="badge badge-success">中科大</span></div>
+  <div class="timeline-item"><strong>2024</strong> 1000+ 量子比特处理器 <span class="badge badge-warning">多家机构</span></div>
+  <div class="timeline-item"><strong>2025</strong> 量子计算云平台商用化 <span class="badge badge-success">国盾量子</span></div>
+</div>
+
+<h3>产业化</h3>
+<div class="grid grid-2">
+  <div class="card"><strong>本源量子</strong> — 国产量子计算云平台</div>
+  <div class="card"><strong>国盾量子</strong> — 量子通信产业化</div>
+  <div class="card"><strong>阿里达摩院</strong> — 量子计算研究</div>
+  <div class="card"><strong>百度量子</strong> — 量子机器学习平台</div>
+</div>
+</section>
+
+<!-- Section 8: 未来 -->
+<section id="future">
+<h2><span class="icon">🚀</span> 未来展望</h2>
+
+<div class="grid grid-3">
+  <div class="card">
+    <h4>短期 2026-2030</h4>
+    <p>• 1000-10000 量子比特</p>
+    <p>• 量子纠错突破</p>
+    <p>• 特定领域量子优势</p>
+    <p>• 云平台普及</p>
+  </div>
+  <div class="card">
+    <h4>中期 2030-2040</h4>
+    <p>• 容错量子计算机</p>
+    <p>• Shor 破解 RSA-2048</p>
+    <p>• 量子互联网原型</p>
+    <p>• 量子 ML 实用化</p>
+  </div>
+  <div class="card">
+    <h4>长期 2040+</h4>
+    <p>• 百万量子比特</p>
+    <p>• 融入日常生活</p>
+    <p>• 量子人工智能</p>
+    <p>• 量子引力探索</p>
+  </div>
+</div>
+
+<div class="highlight" style="margin-top:24px">
+  <strong>终极认知</strong>：量子计算不是技术进步的一步，它是人类理解宇宙的一次范式跃迁。当我们学会用量子比特思考，我们不是在造更快的机器，而是在用宇宙的语言与自然对话。
+</div>
+</section>
+
+<!-- Section 9: 安全审查 -->
+<section id="security">
+<h2><span class="icon">🔒</span> 安全审查报告</h2>
+
+<p style="color:var(--dim);margin-bottom:20px">对 mimo-chat-cli、mimo-chat-proxy、llm-chat-backend 进行全面安全审查</p>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+  <span class="badge badge-danger">🔴 严重 × 2</span>
+  <span class="badge badge-warning">🟠 高危 × 3</span>
+  <span class="badge" style="background:rgba(245,158,11,.1);color:var(--yellow)">🟡 中危 × 3</span>
+  <span class="badge" style="background:rgba(6,182,212,.1);color:var(--cyan)">🔵 低危 × 2</span>
+</div>
+
+<div class="security-card security-critical">
+  <h4>🔴 #1 API Key 明文日志</h4>
+  <p><strong>文件</strong>：mimo-chat-proxy.js</p>
+  <p><strong>风险</strong>：日志泄露 → API Key 被盗用</p>
+  <p><strong>修复</strong>：日志中脱敏处理，只显示前 4 后 4 字符</p>
+</div>
+
+<div class="security-card security-critical">
+  <h4>🔴 #2 CORS 完全开放</h4>
+  <p><strong>文件</strong>：所有后端</p>
+  <p><strong>风险</strong>：任意网页可利用存储的 API Key</p>
+  <p><strong>修复</strong>：限制为 localhost 白名单</p>
+</div>
+
+<div class="security-card security-high">
+  <h4>🟠 #3 无请求体大小限制</h4>
+  <p><strong>风险</strong>：超大请求 → 内存耗尽 → DoS</p>
+  <p><strong>修复</strong>：添加 1MB 上限检查</p>
+</div>
+
+<div class="security-card security-high">
+  <h4>🟠 #4 SSRF 风险</h4>
+  <p><strong>风险</strong>：恶意 endpoint 探测内网</p>
+  <p><strong>修复</strong>：验证 endpoint 协议和地址范围</p>
+</div>
+
+<div class="security-card security-high">
+  <h4>🟠 #5 API Key URL 传输</h4>
+  <p><strong>风险</strong>：URL 中的 Key 被日志/历史记录</p>
+  <p><strong>修复</strong>：改用 POST 或 Authorization Header</p>
+</div>
+
+<div class="security-card security-medium">
+  <h4>🟡 #6-8 中危问题</h4>
+  <p>• API 请求无超时 → 资源泄露</p>
+  <p>• 日志文件无轮转 → 磁盘耗尽</p>
+  <p>• PID 文件竞态 → 误杀进程</p>
+</div>
+
+<div class="highlight" style="margin-top:20px">
+  <strong>总体评估</strong>：<span class="badge badge-warning">⚠️ 中等风险</span>
+  <p style="margin-top:8px">项目适合本地开发使用，不适合作为公共服务暴露到公网。核心问题：API Key 保护不足、输入验证缺失、访问控制过于宽松。</p>
+</div>
+</section>
+
+</div>
+
+<div class="footer">
+  <p>量子计算 · 跳出框架的全面深度分析</p>
+  <p>生成时间：2026-04-29 | 分析方法：发散性思维 + 多维度推理</p>
+  <p style="margin-top:8px">⚛️ Quantum Computing — Using the language of the universe to talk to nature</p>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// Scroll to top button
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 500);
+});
+
+// Active nav highlight
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// Smooth scroll for nav links
+document.querySelectorAll('.nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
